@@ -1,150 +1,61 @@
-# Kubernetes E-Commerce Application Deployment
+# Containerized E-Commerce Application with CI/CD
 
 ## Project Overview
-
-This project demonstrates the deployment of a Flask-based E-Commerce application on a Kubernetes cluster using Minikube.
-
-The application is containerized using Docker and deployed through Kubernetes Deployments, Services, and Ingress. Kubernetes features such as ConfigMaps, Secrets, health probes, resource management, scaling, and rolling updates are used to manage the application.
+Built and deployed a Flask-based e-commerce web application using Docker and Docker Compose. Automated testing, container image building, vulnerability scanning, and deployment using a Jenkins CI/CD pipeline.
 
 ## Technologies Used
-
-- Linux (Ubuntu on WSL 2)
-- Docker
-- Kubernetes
-- Minikube
-- kubectl
-- YAML
-- Flask
-- NGINX Ingress Controller
+- **Application:** Python, Flask, Gunicorn
+- **Containerization:** Docker, Docker Compose
+- **CI/CD:** Jenkins
+- **Testing:** Pytest
+- **Security Scanning:** Trivy
+- **Version Control:** Git, GitHub
 
 ## Architecture
+GitHub → Jenkins Checkout → Pytest → Docker Image Build → Trivy Vulnerability Scan → Docker Compose Deployment → Health Check
 
-GitHub Repository → Docker Image → Kubernetes Deployment → Kubernetes Service → Ingress → E-Commerce Application
+## Key Features
+- Containerized Flask application using a multi-stage Dockerfile.
+- Automated application tests with Pytest.
+- Automated Docker image builds through Jenkins.
+- Vulnerability scanning with Trivy.
+- Deployment and container management using Docker Compose.
+- Health-check endpoint at `/health`.
+- Runs the application as a non-root user.
 
-## Project Implementation
+## Run Locally
 
-### 1. Containerization
-- Used Docker to package the Flask application.
-- Used the application image `devops-ecommerce:2.2`.
-- Loaded the image into the Minikube cluster.
-
-### 2. Kubernetes Deployment
-- Created a Deployment with two application replicas.
-- Configured container ports and image pull policies.
-- Used Kubernetes to maintain the desired number of replicas.
-
-### 3. Service
-- Created a ClusterIP Service.
-- Enabled internal communication with application Pods.
-- Connected Service traffic to the application container port.
-
-### 4. Configuration Management
-- Created ConfigMaps for application configuration.
-- Created Secrets for sensitive configuration values.
-- Injected configuration into containers using environment variables.
-
-### 5. Resource Management
-- Configured CPU and memory requests and limits.
-- Added liveness and readiness probes using the application's `/health` endpoint.
-
-### 6. Scaling and Self-Healing
-- Practised manual Pod scaling.
-- Tested Pod replacement after deletion.
-- Explored Horizontal Pod Autoscaling.
-
-### 7. Rolling Updates and Rollbacks
-- Practised Deployment image updates.
-- Simulated a failed image deployment.
-- Used `kubectl rollout undo` to restore the previous working revision.
-
-### 8. Ingress
-- Enabled the NGINX Ingress Controller.
-- Created an Ingress resource.
-- Configured hostname-based routing using `ecommerce.local`.
-
-### 9. Additional Kubernetes Concepts
-- Persistent Volumes and Persistent Volume Claims
-- Namespaces
-- Role-Based Access Control (RBAC)
-- DaemonSets
-- StatefulSets
-- Jobs and CronJobs
-
-## Project Setup
-
-### Prerequisites
-
-- Ubuntu on WSL 2
-- Docker
-- kubectl
-- Minikube
-
-### Start Minikube
+Build and start the application:
 
 ```bash
-minikube start --driver=docker
+docker compose up -d --build
 ```
 
-### Load the Docker image
+Check container status:
 
 ```bash
-minikube image load devops-ecommerce:2.2
+docker compose ps
 ```
 
-### Deploy Kubernetes manifests
+Test the health endpoint:
 
 ```bash
-kubectl apply -f k8s/
+curl -i http://localhost:5003/health
 ```
 
-### Verify resources
+The local Compose port may differ from the Jenkins deployment port.
 
-```bash
-kubectl get deployments
-kubectl get pods
-kubectl get services
-kubectl get ingress
-```
+## Jenkins CI/CD Pipeline
+1. Checkout source code from GitHub.
+2. Install test dependencies and execute Pytest.
+3. Build the Docker image.
+4. Scan the image for vulnerabilities using Trivy.
+5. Deploy the application using Docker Compose.
+6. Verify deployment using the `/health` endpoint.
 
-### Access the application
+## Deployment Verification
+The Jenkins deployment was verified successfully. The container reached a healthy state, and the `/health` endpoint returned HTTP `200 OK` with the response `OK`.
 
-For direct Service access:
+## Repository
+https://github.com/Sabarish-pro/devops-ecommerce
 
-```bash
-kubectl port-forward service/ecommerce-service 8082:80
-```
-
-Open:
-
-`http://localhost:8082`
-
-For Ingress access, configure hostname resolution for `ecommerce.local` to the Minikube IP in your environment.
-
-## Useful Kubernetes Commands
-
-```bash
-kubectl get all
-kubectl describe deployment ecommerce-deployment
-kubectl get pods -o wide
-kubectl logs POD_NAME
-kubectl rollout history deployment/ecommerce-deployment
-kubectl rollout undo deployment/ecommerce-deployment
-kubectl get hpa
-kubectl get pvc
-```
-
-## Key Learning Outcomes
-
-- Containerized application deployment.
-- Kubernetes workload and networking management.
-- Application configuration and secret management.
-- Health monitoring and resource management.
-- Scaling, self-healing, rolling updates, and rollbacks.
-- Ingress-based application routing.
-- Kubernetes troubleshooting using kubectl.
-
-## Author
-
-**Sabarish**
-
-GitHub: https://github.com/Sabarish-pro
